@@ -1,0 +1,12 @@
+{
+  "name": "cnfx-line-sensor-lib",
+  "version": "0.1.0",
+  "description": "Line sensor library and firmware for CNFX robots.",
+  "keywords": "can, line sensor, qre1113, stm32, esp32",
+  "frameworks": "arduino",
+  "platforms": "*",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Valrobotik/cnfx-line-sensor-lib.git"
+  }
+}
