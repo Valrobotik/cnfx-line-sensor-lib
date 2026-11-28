@@ -14,6 +14,7 @@ dans `firmware/cnfx-line-sensor-1`, l’exemple côté contrôleur dans
 | `include/cnfx_line_sensor/messages.h` | Messages CAN |
 | `include/cnfx_line_sensor/line_sensor.h` | API cliente `LineSensor` |
 | `firmware/cnfx-line-sensor-1` | Firmware STM32 de la carte |
+| `firmware/cnfx-line-sensor-1/src/adc_sync.*` | PWM LED et acquisitions ADC synchronisées |
 | `examples/esp32-line` | Exemple de lecture côté contrôleur |
 
 ## API cliente
@@ -50,8 +51,9 @@ redémarrage.
 
 ## Messages
 
-Les valeurs sont des mesures ADC 12 bits, de 0 à 4095. Chaque capteur est envoyé
-dans sa propre trame, sans champ de séquence.
+Chaque valeur est la différence entre la mesure LED allumée et la mesure LED
+éteinte, ramenée dans `0..4095` et envoyée dans sa propre trame. Il n’y a pas de
+champ de séquence.
 
 | Message | ID CAN | Contenu |
 | --- | --- | --- |
@@ -72,8 +74,14 @@ Les LED restent éteintes tant que le contrôleur n’a pas envoyé de configura
 La broche `/LED_PWM` est aussi tirée à GND par R19 sur la carte, donc le driver
 LED est désactivé au reset.
 
-La fréquence de modulation est appliquée avec `analogWriteFrequency()` sur
-`LED_PWM` (PA8). Le duty est appliqué avec `analogWrite()`.
+Le PWM LED est généré par TIM1 sur PA8. Deux séquences ADC sont déclenchées par
+le timer : ADC1 sur `TIM1_CC2` pendant la phase allumée, ADC2 sur `TIM1_CC1`
+pendant la phase éteinte. Les deux ADC utilisent un DMA circulaire, et
+`adc_sync_read()` renvoie `max(allumé - éteint, 0)`.
+
+La fréquence de modulation est limitée à `100..1000 Hz`. Les phases allumée et
+éteinte sont maintenues à au moins 80 µs pour laisser le temps aux conversions
+ADC.
 
 L’UART2 par défaut utilise PA2/PA3, qui sont `LS3` et `LS4` sur cette carte.
 
