@@ -42,8 +42,8 @@ void loop() {
 }
 ```
 
-`Reading` contient les dix valeurs. Un seul `LineSensor` peut être actif par
-programme, car le handler typé est statique.
+`Reading` contient les dix valeurs. Jusqu’à quatre `LineSensor` peuvent être
+utilisés sur le même `CanController`, chacun avec un nœud différent.
 
 `configure(led_duty, modulation_hz, refresh_hz)` envoie la configuration à la
 carte. Elle est stockée uniquement en RAM et revient aux valeurs par défaut au
