@@ -42,8 +42,10 @@ void loop() {
 }
 ```
 
-`Reading` contient les dix valeurs. Jusqu’à quatre `LineSensor` peuvent être
-utilisés sur le même `CanController`, chacun avec un nœud différent.
+`Reading` contient les dix valeurs. Chaque `LineSensor` possède son propre
+handler avec contexte, donc plusieurs instances peuvent coexister sur le même
+`CanController`. La limite est le nombre de handlers du contrôleur, 32 par
+défaut.
 
 `configure(led_duty, modulation_hz, refresh_hz)` envoie la configuration à la
 carte. Elle est stockée uniquement en RAM et revient aux valeurs par défaut au

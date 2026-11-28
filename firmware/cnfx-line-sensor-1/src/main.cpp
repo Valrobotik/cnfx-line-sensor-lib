@@ -20,25 +20,25 @@ static uint8_t node_id;
 static uint16_t refresh_hz = DEFAULT_REFRESH_HZ;
 static uint32_t last_send_ms = 0;
 
-static void on_config(const t_config& config) {
-  if (config.node != node_id) {
+static void on_config(const t_config& configuration) {
+  if (configuration.node != node_id) {
     return;
   }
 
-  refresh_hz = constrain(config.refresh_hz, 1, 200);
-  adc_sync_set(config.modulation_hz, config.led_duty);
+  refresh_hz = constrain(configuration.refresh_hz, 1, 200);
+  adc_sync_set(configuration.modulation_hz, configuration.led_duty);
   last_send_ms = millis();
 }
 
 static void send_sensor(uint8_t sensor, uint16_t value) {
-  t_raw msg = {};
-  msg.node = node_id;
-  msg.sensor = sensor;
-  msg.value = value;
-  can.send(msg);
+  t_raw message = {};
+  message.node = node_id;
+  message.sensor = sensor;
+  message.value = value;
+  can.send(message);
 }
 
-static void send_raw() {
+static void send_all_sensors() {
   uint16_t values[10];
   adc_sync_read(values);
 
@@ -70,6 +70,6 @@ void loop() {
   const uint32_t interval_ms = 1000UL / refresh_hz;
   if (millis() - last_send_ms >= interval_ms) {
     last_send_ms = millis();
-    send_raw();
+    send_all_sensors();
   }
 }

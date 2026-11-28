@@ -33,17 +33,12 @@ class LineSensor {
                  uint16_t refresh_hz);
 
  private:
-  static constexpr uint8_t MAX_SENSORS = 4;
-
-  static void on_raw(const t_raw& msg);
-
-  static LineSensor* sensors_[MAX_SENSORS];
-  static uint8_t sensor_count_;
-  static bool handler_registered_;
+  static void on_raw(LineSensor* sensor, const t_raw& message);
 
   can::CanController* can_;
   uint8_t node_;
   Reading reading_;
+  bool registered_ = false;
 };
 
 }  // namespace line
