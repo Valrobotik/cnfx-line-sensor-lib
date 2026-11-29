@@ -12,5 +12,8 @@
 #define LS9_PIN PB0
 #define LS10_PIN PB1
 
+#define RGB_1_PIN PB12
+#define RGB_2_PIN PB13
+
 // UART2 uses PA2/PA3 by default, which are LS3/LS4 on this board.
 // Do not enable Serial.

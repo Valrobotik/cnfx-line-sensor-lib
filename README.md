@@ -20,6 +20,7 @@ contrôleur est dans `examples/esp32-line`.
 | `firmware/cnfx-line-sensor-1` | Firmware STM32 de la carte CNFX Line Sensor 1 |
 | `firmware/cnfx-line-sensor-1/src/adc_sync.*` | PWM LED et acquisitions ADC synchronisées |
 | `firmware/mhadb-line-sensor` | Firmware STM32 de la carte MHADB Line Sensor |
+| `firmware/mhadb-line-sensor/src/leds.*` | Dégradé RGB des LED WS2812B |
 | `examples/esp32-line` | Exemple de lecture côté contrôleur |
 
 ## API cliente
