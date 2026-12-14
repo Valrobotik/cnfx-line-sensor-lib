@@ -18,7 +18,7 @@ CAN_STRUCT(t_raw, cnfx::can::make_id(LIBRARY_ID, RAW_MESSAGE_ID),
 CAN_STRUCT(t_config, cnfx::can::make_id(LIBRARY_ID, CONFIG_MESSAGE_ID),
   uint8_t node;
   uint8_t led_duty;
-  uint16_t modulation_hz;
+  uint16_t modulation_hz;  // 0 = constant on, otherwise 100..1000
   uint16_t refresh_hz;
 );
 

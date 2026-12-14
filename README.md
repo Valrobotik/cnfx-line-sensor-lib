@@ -55,7 +55,9 @@ défaut.
 
 `configure(led_duty, modulation_hz, refresh_hz)` envoie la configuration à la
 carte. Elle est stockée uniquement en RAM et revient aux valeurs par défaut au
-redémarrage.
+redémarrage. Avec `modulation_hz = 0`, la LED reste allumée en continu et les
+valeurs envoyées sont les ADC bruts ; sinon la modulation est limitée à
+`100..1000 Hz`.
 
 ## Messages
 
@@ -87,8 +89,10 @@ LED est désactivé au reset.
 
 Le PWM LED est généré par TIM1 sur PA8. Deux séquences ADC sont déclenchées par
 le timer : ADC1 sur `TIM1_CC2` pendant la phase allumée, ADC2 sur `TIM1_CC1`
-pendant la phase éteinte. Les deux ADC utilisent un DMA circulaire, et
-`adc_sync_read()` renvoie `max(allumé - éteint, 0)`.
+pendant la phase éteinte. Les deux ADC utilisent un DMA circulaire. En mode modulé,
+`adc_sync_read()` renvoie `max(allumé - éteint, 0)`. Avec
+`modulation_hz = 0`, la LED est maintenue allumée et `adc_sync_read()` renvoie
+la mesure brute.
 
 La fréquence de modulation est limitée à `100..1000 Hz`. Les phases allumée et
 éteinte sont maintenues à au moins 80 µs pour laisser le temps aux conversions

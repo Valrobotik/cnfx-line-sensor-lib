@@ -19,6 +19,9 @@ volatile uint16_t off_phase_samples[10];
 constexpr uint32_t kTimerPrescaler = 71;
 constexpr uint32_t kTimerClockHz = 1000000;
 constexpr uint32_t kMinPhaseCounts = 80;
+constexpr uint32_t kNoModulationSampleHz = 1000;
+
+bool modulation_enabled = true;
 
 void configure_adc_channels(ADC_HandleTypeDef& adc) {
   for (uint8_t i = 0; i < 10; ++i) {
@@ -133,6 +136,21 @@ void adc_sync_begin(uint16_t modulation_hz, uint8_t led_duty) {
 }
 
 void adc_sync_set(uint16_t modulation_hz, uint8_t led_duty) {
+  if (modulation_hz == 0) {
+    // No modulation: keep the LED constantly on and sample the ADC once per
+    // period. adc_sync_read() then returns the raw on-phase values.
+    const uint32_t period_ticks =
+        (kTimerClockHz / kNoModulationSampleHz) - 1;
+
+    __HAL_TIM_SET_AUTORELOAD(&timer, period_ticks);
+    __HAL_TIM_SET_COMPARE(&timer, TIM_CHANNEL_1, period_ticks + 1);
+    __HAL_TIM_SET_COMPARE(&timer, TIM_CHANNEL_2, 1);
+    modulation_enabled = false;
+    return;
+  }
+
+  modulation_enabled = true;
+
   if (modulation_hz < 100) {
     modulation_hz = 100;
   } else if (modulation_hz > 1000) {
@@ -157,6 +175,13 @@ void adc_sync_set(uint16_t modulation_hz, uint8_t led_duty) {
 }
 
 void adc_sync_read(uint16_t values[10]) {
+  if (!modulation_enabled) {
+    for (uint8_t i = 0; i < 10; ++i) {
+      values[i] = on_phase_samples[i];
+    }
+    return;
+  }
+
   for (uint8_t i = 0; i < 10; ++i) {
     const int32_t difference =
         static_cast<int32_t>(on_phase_samples[i]) -
